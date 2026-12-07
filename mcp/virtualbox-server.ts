@@ -4,7 +4,8 @@
  * Exposes list_vms, start_vm, screenshot_vm, type_text and press_keys on top
  * of VBoxManage. Only VMs named in VBOX_ALLOWED_VMS can be started or
  * controlled; there are deliberately no tools to power off, delete, snapshot
- * or reconfigure a VM.
+ * or reconfigure a VM. When LAB_SCOPE is set, type_text refuses text that
+ * targets an IP or URL outside the lab networks.
  *
  * Run: npx tsx mcp/virtualbox-server.ts
  */
@@ -12,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { config } from 'dotenv';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { parseAllowlist } from './virtualbox/allowlist';
+import { parseScope } from './virtualbox/scope';
 import { createVirtualBoxServer } from './virtualbox/server';
 import { createVBoxManage, resolveVBoxManagePath } from './virtualbox/vboxmanage';
 
@@ -21,7 +23,8 @@ config({ path: fileURLToPath(new URL('../.env', import.meta.url)), quiet: true }
 
 const allowlist = parseAllowlist(process.env.VBOX_ALLOWED_VMS);
 const binary = resolveVBoxManagePath();
-const server = createVirtualBoxServer({ vbox: createVBoxManage(binary), allowlist });
+const scope = parseScope(process.env.LAB_SCOPE);
+const server = createVirtualBoxServer({ vbox: createVBoxManage(binary), allowlist, scope });
 
 await server.connect(new StdioServerTransport());
 
@@ -29,5 +32,5 @@ await server.connect(new StdioServerTransport());
 console.error(
   `[virtualbox-mcp] ready. VBoxManage: ${binary}. Allowed VMs: ${
     allowlist.size > 0 ? [...allowlist].join(', ') : 'none (all control tools will refuse)'
-  }`,
+  }. Lab scope: ${scope ? process.env.LAB_SCOPE : 'not set'}`,
 );

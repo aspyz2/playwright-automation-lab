@@ -18,7 +18,10 @@
     "test:firefox": "playwright test --project=firefox",
     "test:mobile": "playwright test --project=mobile",
     "report": "playwright show-report",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "knowledge:index": "tsx mcp/knowledge-cli.ts index",
+    "knowledge:search": "tsx mcp/knowledge-cli.ts search",
+    "eval:rag": "tsx mcp/knowledge-cli.ts eval"
   },
   "devDependencies": {
     "@playwright/mcp": "^0.0.86",

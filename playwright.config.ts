@@ -9,7 +9,12 @@ export default defineConfig({
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
   workers: isCI ? 1 : undefined,
-  reporter: [['list'], ['html', { open: 'never' }]],
+  reporter: [
+    ['list'],
+    ['html', { open: 'never' }],
+    // Read by the knowledge index (npm run knowledge:index) to keep a failure history.
+    ['json', { outputFile: 'test-results/results.json' }],
+  ],
   use: {
     baseURL: process.env.BASE_URL ?? 'https://www.saucedemo.com',
     // saucedemo exposes stable `data-test` hooks; make getByTestId() use them.

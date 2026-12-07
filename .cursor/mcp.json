@@ -1,0 +1,44 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "@playwright/mcp",
+        "--browser",
+        "chrome",
+        "--isolated",
+        "--output-dir",
+        ".playwright-mcp"
+      ]
+    },
+    "virtualbox": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "tsx",
+        "mcp/virtualbox-server.ts"
+      ]
+    },
+    "knowledge": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "tsx",
+        "mcp/knowledge-server.ts"
+      ]
+    },
+    "goals": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "tsx",
+        "mcp/goals-server.ts"
+      ]
+    }
+  }
+}
