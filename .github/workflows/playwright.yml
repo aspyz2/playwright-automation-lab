@@ -1,0 +1,58 @@
+name: Playwright Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: E2E (chromium, firefox, mobile)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      # saucedemo.com publishes these demo credentials; .env.example holds them.
+      - name: Prepare .env
+        run: cp .env.example .env
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      # Visual baselines are per-OS. Linux baselines that are not committed yet
+      # are written on the fly (and uploaded below) instead of failing the run.
+      - name: Run Playwright tests
+        run: npx playwright test --update-snapshots=missing
+
+      - name: Upload HTML report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
+
+      - name: Upload Linux visual baselines
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-visual-baselines
+          path: tests/e2e/**/*-linux.png
+          if-no-files-found: ignore
+          retention-days: 30

@@ -1,0 +1,35 @@
+{
+  "name": "playwright-automation-lab",
+  "version": "0.1.0",
+  "description": "Playwright E2E showcase plus MCP servers that let Claude drive a browser and a VirtualBox VM.",
+  "private": true,
+  "type": "module",
+  "author": "aspyz2",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aspyz2/playwright-automation-lab.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox",
+    "test:mobile": "playwright test --project=mobile",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/mcp": "^0.0.86",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "dotenv": "^18.0.10",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}
