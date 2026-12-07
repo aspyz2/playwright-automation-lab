@@ -23,6 +23,26 @@
         "tsx",
         "mcp/virtualbox-server.ts"
       ]
+    },
+    "knowledge": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "tsx",
+        "mcp/knowledge-server.ts"
+      ]
+    },
+    "goals": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "tsx",
+        "mcp/goals-server.ts"
+      ]
     }
   }
 }

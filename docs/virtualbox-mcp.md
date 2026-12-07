@@ -10,9 +10,10 @@ wizards or test an app inside a disposable machine.
 | Tool | VBoxManage command | Notes |
 |------|--------------------|-------|
 | `list_vms` | `list vms` + `list runningvms` | Read-only. Shows `running` and `allowed` for each VM. |
+| `lab_scope` | (none) | Read-only. Allowed VMs and the `LAB_SCOPE` networks. |
 | `start_vm(name, headless = true)` | `startvm <vm> --type headless\|gui` | Idempotent: does nothing if already running. |
 | `screenshot_vm(name)` | `controlvm <vm> screenshotpng <tmp file>` | Returns the PNG as MCP image content (base64); the temp file is deleted. |
-| `type_text(name, text)` | `controlvm <vm> keyboardputstring <text>` | Up to 2000 chars, US layout. Does not press Enter. |
+| `type_text(name, text)` | `controlvm <vm> keyboardputstring <text>` | Up to 2000 chars, US layout. Does not press Enter. Refuses out-of-scope targets when `LAB_SCOPE` is set. |
 | `press_keys(name, keys[])` | `controlvm <vm> keyboardputscancode <bytes…>` | Named keys and combos, see below. |
 
 **Deliberately missing:** power off, reset, delete, snapshots, settings
@@ -47,6 +48,11 @@ modifiers are released in reverse order.
   An empty allowlist means every control tool refuses; `list_vms` still works.
 - **No shell.** `child_process.execFile` with an argument array: VM names and
   typed text are passed verbatim, so `"; rm -rf /"` is just text typed into the VM.
+- **Network scope.** With `LAB_SCOPE` set (e.g. `192.168.56.0/24,10.99.0.0/16`),
+  `type_text` refuses text that mentions an IPv4 address, CIDR or URL host
+  outside it, and nothing is typed. Loopback is always allowed. It is a guard
+  rail, not a sandbox (it cannot see bare hostnames or DNS); isolate the lab
+  network too: [runbook](../knowledge/runbooks/lab-network-isolation.md).
 - **Must be running.** `screenshot_vm`, `type_text` and `press_keys` check the
   VM is running first and say so instead of returning a raw VBoxManage error.
 - **What it cannot protect against:** whatever you let the model type *inside*

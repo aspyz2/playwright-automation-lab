@@ -21,3 +21,9 @@ mcp/.screenshots/
 Thumbs.db
 .vscode/
 .idea/
+
+# Knowledge index (rebuilt locally with npm run knowledge:index)
+.knowledge/
+
+# Goal journals: lab output, commit selected ones on purpose
+goals/runs/

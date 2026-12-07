@@ -33,6 +33,7 @@ test.describe('MCP tools for Ollama', () => {
     const summary = Object.fromEntries(tools.map((t) => [t.name, t.readOnly]));
     expect(summary).toEqual({
       virtualbox__list_vms: true,
+      virtualbox__lab_scope: true,
       virtualbox__start_vm: false,
       virtualbox__screenshot_vm: true,
       virtualbox__type_text: false,

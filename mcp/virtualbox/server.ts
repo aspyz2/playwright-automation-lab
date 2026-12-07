@@ -7,6 +7,7 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { assertAllowed } from './allowlist';
 import { keysToScancodes } from './keys';
+import { assertInScope, formatScope, type Scope } from './scope';
 import type { VBoxManage } from './vboxmanage';
 
 export interface VirtualBoxServerOptions {
@@ -14,6 +15,8 @@ export interface VirtualBoxServerOptions {
   allowlist: ReadonlySet<string>;
   /** Where temporary screenshot PNGs are written (deleted after reading). */
   screenshotDir?: string;
+  /** Lab networks from LAB_SCOPE; when set, type_text refuses out-of-scope targets. */
+  scope?: Scope | null;
 }
 
 export interface VmInfo {
@@ -61,6 +64,7 @@ export function createVirtualBoxServer({
   vbox,
   allowlist,
   screenshotDir = tmpdir(),
+  scope = null,
 }: VirtualBoxServerOptions): McpServer {
   const server = new McpServer({ name: 'virtualbox', version: '0.1.0' });
 
@@ -100,6 +104,31 @@ export function createVirtualBoxServer({
       if (vms.length === 0) return text('No VMs registered in VirtualBox.');
       return text(JSON.stringify(vms, null, 2));
     }),
+  );
+
+  server.registerTool(
+    'lab_scope',
+    {
+      title: 'Show the lab scope',
+      description:
+        'Shows the allowlisted VMs and the lab networks (LAB_SCOPE) that may be targeted. ' +
+        'type_text refuses any IP or URL outside these networks.',
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    safely(async () =>
+      text(
+        JSON.stringify(
+          {
+            allowedVms: [...allowlist],
+            networks: scope ? formatScope(scope).split(',') : [],
+            enforced: scope !== null,
+            note: scope ? 'Loopback (127.0.0.0/8) is always allowed.' : 'LAB_SCOPE is not set: typed text is not checked for targets.',
+          },
+          null,
+          2,
+        ),
+      ),
+    ),
   );
 
   server.registerTool(
@@ -157,7 +186,8 @@ export function createVirtualBoxServer({
       title: 'Type text into a VM',
       description:
         'Types a string into the focused window of a running, allowlisted VM, as if typed on ' +
-        'a US keyboard. Does not press Enter; use press_keys for that.',
+        'a US keyboard. Does not press Enter; use press_keys for that. When a lab scope is ' +
+        'configured, text that mentions an IP or URL outside it is refused (see lab_scope).',
       inputSchema: {
         name: vmName,
         text: z.string().min(1).max(2000).describe('Text to type (max 2000 characters).'),
@@ -165,6 +195,9 @@ export function createVirtualBoxServer({
       annotations: { readOnlyHint: false, destructiveHint: false },
     },
     safely(async ({ name, text: value }) => {
+      assertAllowed(name, allowlist);
+      // Scope check before touching the VM, so a refused command types nothing.
+      assertInScope(value, scope);
       await requireRunning(name);
       await vbox.run(['controlvm', name, 'keyboardputstring', value]);
       return text(`Typed ${value.length} characters into "${name}".`);

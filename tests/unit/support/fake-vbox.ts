@@ -2,6 +2,7 @@ import { writeFile } from 'node:fs/promises';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { parseAllowlist } from '../../../mcp/virtualbox/allowlist';
+import { parseScope } from '../../../mcp/virtualbox/scope';
 import { createVirtualBoxServer } from '../../../mcp/virtualbox/server';
 import type { VBoxManage } from '../../../mcp/virtualbox/vboxmanage';
 
@@ -33,8 +34,8 @@ export class FakeVBox implements VBoxManage {
 }
 
 /** Real VirtualBox MCP server + real MCP client, linked in memory. */
-export async function connectVirtualBox(vbox: FakeVBox, allowed = LAB.name): Promise<Client> {
-  const server = createVirtualBoxServer({ vbox, allowlist: parseAllowlist(allowed) });
+export async function connectVirtualBox(vbox: FakeVBox, allowed = LAB.name, labScope?: string): Promise<Client> {
+  const server = createVirtualBoxServer({ vbox, allowlist: parseAllowlist(allowed), scope: parseScope(labScope) });
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'unit-test', version: '0.0.0' });
   await Promise.all([server.connect(serverSide), client.connect(clientSide)]);

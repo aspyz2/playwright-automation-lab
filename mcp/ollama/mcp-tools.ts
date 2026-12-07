@@ -37,11 +37,11 @@ export function toToolOutput(result: CallToolResult): ToolOutput {
 export async function toolsFromClient(
   client: Client,
   server: string,
-  filter?: (toolName: string) => boolean,
+  filter?: (toolName: string, server: string) => boolean,
 ): Promise<AgentTool[]> {
   const { tools } = await client.listTools();
   return tools
-    .filter((tool) => !filter || filter(tool.name))
+    .filter((tool) => !filter || filter(tool.name, server))
     .map((tool) => ({
       name: `${server}__${tool.name}`.replace(/[^a-zA-Z0-9_-]/g, '_'),
       description: tool.description ?? tool.title ?? tool.name,
@@ -61,7 +61,18 @@ export interface ConnectedServers {
 export async function connectServers(
   configPath: string,
   names: readonly string[],
-  { filter, verbose = false }: { filter?: (toolName: string) => boolean; verbose?: boolean } = {},
+  {
+    filter,
+    verbose = false,
+    env = {},
+    clientName = 'ollama-agent',
+  }: {
+    filter?: (toolName: string, server: string) => boolean;
+    verbose?: boolean;
+    /** Extra variables for every child server; they win over .env (used to narrow scope per goal). */
+    env?: Record<string, string>;
+    clientName?: string;
+  } = {},
 ): Promise<ConnectedServers> {
   const config = await readMcpConfig(configPath);
   const clients: Client[] = [];
@@ -75,11 +86,11 @@ export async function connectServers(
       const transport = new StdioClientTransport({
         command: server.command,
         args: server.args ?? [],
-        env: { ...(process.env as Record<string, string>), ...server.env },
+        env: { ...(process.env as Record<string, string>), ...server.env, ...env },
         cwd: dirname(configPath),
         stderr: verbose ? 'inherit' : 'ignore',
       });
-      const client = new Client({ name: 'ollama-agent', version: '0.1.0' });
+      const client = new Client({ name: clientName, version: '0.1.0' });
       await client.connect(transport);
       clients.push(client);
       tools.push(...(await toolsFromClient(client, name, filter)));

@@ -67,5 +67,15 @@ export function createOllamaClient(host = process.env.OLLAMA_HOST ?? 'http://127
     return result.capabilities ?? [];
   }
 
-  return { chat, capabilities };
+  /** POST /api/embed: one vector per input, optionally shortened to `dimensions`. */
+  async function embed(model: string, input: string[], dimensions?: number): Promise<number[][]> {
+    const result = await post<{ embeddings: number[][] }>('/api/embed', {
+      model,
+      input,
+      ...(dimensions ? { dimensions } : {}),
+    });
+    return result.embeddings;
+  }
+
+  return { chat, capabilities, embed };
 }

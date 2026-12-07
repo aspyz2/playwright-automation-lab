@@ -12,11 +12,11 @@ async function connect(vbox: FakeVBox, allowed = LAB.name) {
 }
 
 test.describe('VirtualBox MCP server', () => {
-  test('exposes exactly the five allowed tools', async () => {
+  test('exposes exactly the allowed tools (no power-off, delete, snapshot or config)', async () => {
     const { client } = await connect(new FakeVBox());
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(
-      ['list_vms', 'press_keys', 'screenshot_vm', 'start_vm', 'type_text'].sort(),
+      ['lab_scope', 'list_vms', 'press_keys', 'screenshot_vm', 'start_vm', 'type_text'].sort(),
     );
   });
 
