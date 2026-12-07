@@ -5,18 +5,39 @@
 ![Playwright](https://img.shields.io/badge/Playwright-1.65-2EAD33?logo=playwright&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-stdio-6B4FBB)
 
-Browser test automation with Playwright, plus two MCP servers that let an AI
-**drive a web browser** and **operate a VirtualBox VM** through screenshots and
-the keyboard, plus a **local RAG server** that gives agents a cited memory of
-the project. The same servers serve Claude Code, Cursor and a **local open model**
-(Llama, Qwen, ...) running on Ollama. In **goal mode** you give an objective
-and limits, and Claude works toward it on its own, delegating steps to the
-local model: built for authorized security research in an isolated lab.
+Browser test automation with Playwright, plus **four MCP servers** that let an
+AI **drive a web browser**, **operate a VirtualBox VM** through screenshots and
+the keyboard, **search a cited memory** of the project (RAG), and **pursue a
+goal** inside declared limits. The same servers serve Claude Code, Cursor and a
+**local open model** (Llama, Qwen, ...) on Ollama. In **goal mode** you give an
+objective and limits and Claude works toward it on its own, delegating steps to
+the local model — built for authorized security research in an isolated lab.
 
 > 📖 New here? **[docs/how-to-use.md](docs/how-to-use.md)** is the complete,
 > everything-it-can-do guide.
 >
 > 🇧🇷 [Resumo em português](#resumo-em-português) no final.
+
+### Why this project
+
+A portfolio piece that goes past "I can write a test." It shows:
+
+- **Test engineering** — Playwright E2E with a Page Object Model, typed
+  fixtures, accessibility and visual regression, green in CI across Chromium,
+  Firefox and mobile.
+- **Building tools for AI, not just using them** — four MCP servers from
+  scratch (TypeScript, stdio, the MCP SDK), each tested through a real MCP
+  client with no external dependency.
+- **Local + frontier models on one contract** — one `.mcp.json` drives Claude,
+  Cursor and a local Ollama model; Claude orchestrates and delegates cheap
+  steps to the local model.
+- **Retrieval done honestly** — a hybrid RAG with an eval that compares four
+  ranking modes and ships the one that measured best (100% hit@5), not the one
+  that sounded best.
+- **Security engineering with guardrails** — a VM allowlist, a network-scope
+  check, goals that can only narrow limits, an append-only journal, and
+  passwords always left to a human. Everything is scoped to your own isolated
+  lab; nothing here targets third-party or production systems.
 
 ## What's inside
 
